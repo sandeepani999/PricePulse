@@ -1,0 +1,20 @@
+# Review log
+
+## Review 2 (implementation review, 14 Dec 2026)
+
+| # | Area | Problem found | Fix | Effect on results |
+|---|---|---|---|---|
+| 1 | Diebold-Mariano | Primary test used Newey-West **Bartlett** weights with lag h-1 = 1. Bartlett gives the lag-1 autocovariance weight 0.5, so for an MA(1) loss differential the variance is understated and p-values are too small. The measured lag-1 autocorrelation of the loss differential was 0.55 and 0.34, so this mattered. | Primary test is now the original DM estimator (rectangular weights to h-1) with the Harvey-Leybourne-Newbold correction. Bartlett lags 2 and 4 kept as robustness checks. | Fold 2 APE p: 0.050 -> 0.060 (with training fix below). |
+| 2 | Loss function | Significance was tested on APE only, although fold 1 showed GB worse in MAE. | DM now reported for both APE and absolute error. | AE loss: no improvement in either fold (p = 0.14 with GB worse; p = 0.59). |
+| 3 | Training targets | 1.8% of training rows (79/4361) had a forward-filled target, i.e. a copy of an earlier price, which teaches the model "no change". Scoring already excluded these. | Training restricted to observed targets. | Small: fold 2 GB MAPE 24.6% -> 24.7%, fold 1 26.8% -> 27.1%. |
+| 4 | Leakage test | The old test truncated the already-built weekly series, so leakage in resampling or filling would not be detected. | Test now truncates the raw daily data at 3 dates and rebuilds the full pipeline. | Passes: no leakage found. |
+| 5 | Test-set reuse | The same two folds have been examined repeatedly; further model choices made on them would overfit to them. | Folds renamed development folds; Mar-Dec 2026 CBSL data reserved as a one-time final holdout (README). | Procedure only. |
+| 6 | Seasonality feature | Week-of-year encoded with period 52, but 9 target weeks are ISO week 53. | Period changed to 365.25/7 = 52.1775. | Negligible. |
+| 7 | Reproducibility | Package versions unpinned; no data checksum; duplicate audit report. | Exact versions pinned; SHA-256 of raw CSV added; duplicate removed. | Results reproduce exactly from a clean copy. |
+
+Checked and found correct: forecast origin and target alignment, causal forward-fill, lag and rolling features, embargo assertion, no gaps in the weekly DM series, zero prices treated as missing, fixed random seed (early stopping is off for n < 10,000).
+
+Remaining known limitations: one pooled model for all vegetables; MAPE favours under-prediction (MAE and MAPE both reported); data ends 2026-03-10.
+
+## Change 3 (14 Dec 2026): horizon comparison
+Experiment now runs at 1, 2 and 4 weeks ahead (`--horizons`). Outputs renamed to `baseline_results_h{h}.md` / `baseline_per_vegetable_h{h}.csv`; summary in `horizon_comparison.md`. Finding: model gain over naive increases with horizon (4 weeks: +7.0 and +7.9 MAPE points; DM p = 0.22 and 0.010).
