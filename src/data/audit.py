@@ -17,4 +17,4 @@ for (it, mk, ty), d in df.groupby(["Item", "Market", "Type"]):
 t = pd.DataFrame(rows)
 t.to_csv("reports/data_audit_per_series.csv", index=False)
 out.append("\nPer-series audit:\n" + t.to_string(index=False))
-open("reports/data_audit.txt", "w").write("\n".join(out)); print("\n".join(out[:3])); print("saved reports/")
+open("reports/data_audit.md", "w").write("```\n" + "\n".join(out) + "\n```\n"); print("\n".join(out[:3])); print("saved reports/")

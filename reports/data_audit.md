@@ -1,3 +1,4 @@
+```
 Rows: 125576  Date range: 2016-08-01 to 2026-03-10
 Items: ['Beans', 'Big Onion (Imp)', 'Big Onion (Local)', 'Brinjal', 'Cabbage', 'Carrot', 'Green Chilli', 'Lime', 'Potato (Imp)', 'Potato (Local)', 'Pumpkin', 'Red Onion (Imp)', 'Red Onion (Local)', 'Snake gourd', 'Tomato']
 Markets: ['Dambulla', 'Pettah']  Types: ['Retail', 'Wholesale']
@@ -65,3 +66,4 @@ Red Onion (Local)   Pettah Wholesale 2016-08-01 2026-03-10     2239      313    
            Tomato Dambulla Wholesale 2016-08-01 2026-03-10     2225       50                     0.87            43              2
            Tomato   Pettah    Retail 2016-08-01 2026-03-10     2225      132                     0.83           118              5
            Tomato   Pettah Wholesale 2016-08-01 2026-03-10     2225       83                     0.85            56              4
+```

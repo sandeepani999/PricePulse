@@ -18,3 +18,6 @@ Remaining known limitations: one pooled model for all vegetables; MAPE favours u
 
 ## Change 3 (14 Dec 2026): horizon comparison
 Experiment now runs at 1, 2 and 4 weeks ahead (`--horizons`). Outputs renamed to `baseline_results_h{h}.md` / `baseline_per_vegetable_h{h}.csv`; summary in `horizon_comparison.md`. Finding: model gain over naive increases with horizon (4 weeks: +7.0 and +7.9 MAPE points; DM p = 0.22 and 0.010).
+
+## Change 4 (15 Dec 2026): library-version sensitivity
+Re-running the experiment with scikit-learn 1.7.2 instead of 1.9.1 changed the gradient-boosting results slightly (same data, code and random seed). The 2-week, Jul 2024 to Feb 2026 DM p-value (APE) moved from 0.060 to 0.035; the conclusions (no reliable gain at 1 to 2 weeks, clear gain at 4 weeks in the newer period, no rupee-error gain at 2 weeks) did not change. Lessons: borderline p-values are not treated as evidence either way, and reported numbers are regenerated in one recorded environment (`requirements-lock.txt`). All reported numbers were then regenerated on the author's machine (Python 3.13.14, scikit-learn 1.10.0, pandas 3.1.2, numpy 2.5.5, scipy 1.18.1); differences from the 1.9.1 run were in the third decimal of p-values only (e.g. 0.060 to 0.061).
