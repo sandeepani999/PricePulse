@@ -1,0 +1,44 @@
+{
+  "source": "Open-Meteo historical weather API",
+  "model": "era5",
+  "units": {
+    "precipitation_sum": "mm/day",
+    "temperature_2m_max": "degC",
+    "temperature_2m_min": "degC"
+  },
+  "timezone": "Asia/Colombo",
+  "downloaded_utc": "2026-12-16T17:27:00+00:00",
+  "file": "weather_era5_daily.csv",
+  "sha256": "92d88f1548932e649b3d55eaa38c3dec6274ce8641715ec9bd27a2c8052675b9",
+  "rows": 14888,
+  "requests": [
+    {
+      "location": "NuwaraEliya",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=6.9497&longitude=80.7891&start_date=2016-01-01&end_date=2026-03-10&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min&models=era5&timezone=Asia%2FColombo",
+      "grid_elevation_m": 1888.0,
+      "days": 3722,
+      "missing_precipitation_days": 0
+    },
+    {
+      "location": "Welimada",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=6.9033&longitude=80.9136&start_date=2016-01-01&end_date=2026-03-10&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min&models=era5&timezone=Asia%2FColombo",
+      "grid_elevation_m": 1053.0,
+      "days": 3722,
+      "missing_precipitation_days": 0
+    },
+    {
+      "location": "Dambulla",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=7.86&longitude=80.6517&start_date=2016-01-01&end_date=2026-03-10&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min&models=era5&timezone=Asia%2FColombo",
+      "grid_elevation_m": 168.0,
+      "days": 3722,
+      "missing_precipitation_days": 0
+    },
+    {
+      "location": "Anuradhapura",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=8.3114&longitude=80.4037&start_date=2016-01-01&end_date=2026-03-10&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min&models=era5&timezone=Asia%2FColombo",
+      "grid_elevation_m": 90.0,
+      "days": 3722,
+      "missing_precipitation_days": 0
+    }
+  ]
+}
