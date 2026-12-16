@@ -21,3 +21,10 @@ Experiment now runs at 1, 2 and 4 weeks ahead (`--horizons`). Outputs renamed to
 
 ## Change 4 (15 Dec 2026): library-version sensitivity
 Re-running the experiment with scikit-learn 1.7.2 instead of 1.9.1 changed the gradient-boosting results slightly (same data, code and random seed). The 2-week, Jul 2024 to Feb 2026 DM p-value (APE) moved from 0.060 to 0.035; the conclusions (no reliable gain at 1 to 2 weeks, clear gain at 4 weeks in the newer period, no rupee-error gain at 2 weeks) did not change. Lessons: borderline p-values are not treated as evidence either way, and reported numbers are regenerated in one recorded environment (`requirements-lock.txt`). All reported numbers were then regenerated on the author's machine (Python 3.13.14, scikit-learn 1.10.0, pandas 3.1.2, numpy 2.5.5, scipy 1.18.1); differences from the 1.9.1 run were in the third decimal of p-values only (e.g. 0.060 to 0.061).
+
+## Change 5 (16 Dec 2026): weather experiment (A)
+- Added `src/data/download_weather.py` (ERA5 via Open-Meteo, 4 areas, 2016-01-01 to 2026-03-10, 3,722 days each, no missing rainfall) and `src/features/weather.py` (weekly features with a 7-day availability delay).
+- Bug caught by the new tests before any experiment: the rain-versus-normal feature was computed only over the requested dates, so its value depended on which dates were asked for. Fixed by computing on a fixed weekly grid over all weather data.
+- Bug in the experiment's same-rows check: it compared pandas objects by identity, which passed by accident under pandas 2 and raised an error under pandas 3. Replaced with an explicit comparison of (origin, vegetable) pairs.
+- Plan and success rule fixed and approved before results were seen. Result: no weather model passes at 2 or 4 weeks; no Holm-adjusted p below 0.35. Official numbers regenerated on the author's machine (pandas 3.1.2, scikit-learn 1.10.0).
+

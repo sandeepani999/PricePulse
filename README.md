@@ -2,7 +2,7 @@
 
 **Research question:** Can short-term vegetable prices in Sri Lankan wholesale markets be forecast better than a naive "no change" forecast, and does weather information help?
 
-Status: **Phase 1, data audit, price-only baseline and horizon comparison (complete).** Weather experiment (A) and spike classification (B) are next.
+Status: **data audit, price-only baseline, horizon comparison and weather experiment (A) complete.** Spike classification (B) is next.
 
 ## Data
 `data/raw/vegetables_srilanka_2016_2026.csv` (kept unchanged): daily retail and wholesale prices for 15 vegetables at Dambulla and Pettah, 2016-08-01 to 2026-03-10, 125,576 rows.
@@ -18,6 +18,8 @@ Preprocessing (all in `src/data/load.py`; nothing written back to raw):
 pip install -r requirements.txt
 python -m src.data.audit                 # reports/data_audit.md (+ per-series CSV)
 python -m src.models.baseline_experiment # reports/horizon_comparison.md + baseline_results_h{1,2,4}.md
+python -m src.data.download_weather      # data/raw/weather_era5_daily.csv (+ .meta.json); already committed
+python -m src.models.weather_experiment  # reports/weather_experiment.md (+ 2 CSVs)
 python -m pytest tests                   # leakage guards
 ```
 
@@ -43,6 +45,22 @@ Seasonal naive (same week last year) is far worse: 54.5% and 57.6% MAPE.
 
 The model's advantage grows with the horizon: none at 1 week, small at 2 weeks, 7 to 8 percentage points at 4 weeks (significant in the second period only). A plausible reason is mean reversion: after a spike or a crash, prices tend to drift back, which the naive forecast ignores and the model learns from recent returns and volatility. This is an exploratory result on development folds; the horizon used by the final product (2 or 4 weeks) will be fixed before the one-time holdout test.
 
+## Weather experiment (A): does weather add value beyond price history?
+Daily rainfall and temperature (ERA5 reanalysis via Open-Meteo, ~25 km grid) for the main supply areas: Nuwara Eliya, Welimada, Dambulla and Anuradhapura. Weekly features per area: rainfall over 1, 4 and 12 weeks, 12-week rainfall versus the normal for that time of year (earlier years only), heavy-rain days (> 50 mm) in 4 weeks, and 4-week mean max/min temperature. **Only weather up to 7 days before each forecast origin is used**, because ERA5 is published with a delay of about 5 days (enforced by `tests/test_weather_features.py`).
+
+The plan and success rule were fixed before any result was seen. M1 = naive, M2 = price history only, M3 = M2 + 20 rainfall features, M4 = M3 + 8 temperature features. All models were trained and scored on identical rows (checked in code). Weather "helps" only if it lowers **both** MAPE and rupee error versus M2 in **both** test periods.
+
+| Weeks ahead | Test period | M1 naive | M2 price | M3 + rain | M4 + rain + temp |
+|---|---|---|---|---|---|
+| 2 | Jul 2023 to Jun 2024 | 27.3% / Rs 62.1 | 27.1% / Rs 71.0 | 28.4% / Rs 81.2 | 27.3% / Rs 77.8 |
+| 2 | Jul 2024 to Feb 2026 | 26.5% / Rs 56.5 | 24.7% / Rs 55.2 | 23.8% / Rs 56.5 | 23.6% / Rs 54.9 |
+| 4 | Jul 2023 to Jun 2024 | 44.0% / Rs 93.1 | 36.9% / Rs 91.7 | 36.9% / Rs 103.0 | 34.9% / Rs 98.6 |
+| 4 | Jul 2024 to Feb 2026 | 38.0% / Rs 77.7 | 30.1% / Rs 67.0 | 29.5% / Rs 68.9 | 28.8% / Rs 65.4 |
+
+(MAPE / mean absolute error in rupees.)
+
+**Result: neither M3 nor M4 passes the success rule at 2 or 4 weeks.** Weather tends to lower percentage error slightly in the newer period but raises rupee error in 6 of the 8 comparisons. No comparison with M2 is significant after Holm correction (lowest Holm-adjusted p = 0.35); the one raw p below 0.05 (2 weeks, Jul 2023 to Jun 2024, rupee error, p = 0.044) points to rain making the forecast *worse*. **Conclusion: historical weather from these four areas adds no reliable predictive value beyond price history at 2 or 4 weeks.** Possible reasons, not tested: prices may already absorb recent weather; the grid is coarse for hill country; 20 to 28 extra features on about 3,000 training rows invite overfitting. Further weather variants are not tried on these development folds, to avoid searching until something looks significant. Full tables, including per-vegetable results: `reports/weather_experiment.md`.
+
 ## Evaluation design
 - Origin = end of week t; target = mean price of week t+2. Every feature uses data up to the origin only; `tests/test_no_leakage.py` truncates the *raw* data at three dates, rebuilds the pipeline and checks features are unchanged.
 - Two chronological folds (expanding window), 6-month embargo, fixed hyperparameters; training and scoring use only weeks with an observed (not forward-filled) target.
@@ -53,9 +71,9 @@ The model's advantage grows with the horizon: none at 1 week, small at 2 weeks, 
 Both test folds have now been inspected several times, so they are **development** folds. All later experiments (weather, spike classification) will be compared on them, and the chosen final model will be evaluated **once** on data never used so far: Mar to Dec 2026 prices from the Central Bank of Sri Lanka daily reports.
 
 ## Next experiments
-- **A. Weather:** prices vs prices + rainfall observed *before* the origin vs + other weather. Archived forecasts and realised future weather are separate experiments and never mixed.
 - **B. Spike classification:** label = price rises > 10% within 2 weeks; precision, recall, F1, PR-AUC, confusion matrix vs a baseline classifier; class balance reported per vegetable and period.
 
 ## Known limitations
+- Weather is ERA5 reanalysis at ~25 km for one point per area, not rain-gauge data; weather *forecasts* (for future weeks) were not tested.
 - Data ends 2026-03-10; later months need the Central Bank of Sri Lanka daily price reports.
 - One pooled model for all vegetables; vegetable-group models are a planned comparison.
