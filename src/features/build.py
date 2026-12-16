@@ -13,7 +13,7 @@ def build_features(weekly, observed, items, horizon=2):
         X["roll_std8"] = s.diff().rolling(8).std()
         X["lag_yr"] = s.shift(52 - horizon)
         wk = (X.index + pd.Timedelta(weeks=horizon)).isocalendar().week.values
-        X["woy_sin"], X["woy_cos"] = np.sin(2*np.pi*wk/52), np.cos(2*np.pi*wk/52)
+        X["woy_sin"], X["woy_cos"] = np.sin(2*np.pi*wk/52.1775), np.cos(2*np.pi*wk/52.1775)  # 365.25/7, handles ISO week 53
         X["item"] = code
         X["y"] = s.shift(-horizon)
         X["y_observed"] = observed[it].shift(-horizon).fillna(False).astype(bool)

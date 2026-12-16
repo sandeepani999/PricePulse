@@ -18,12 +18,12 @@ Diebold-Mariano, GB vs naive, pooled weekly loss (negative t = GB better):
 
 | Loss | Variance estimator | t | p |
 |---|---|---|---|
-| APE | DM rectangular h-1 + HLN (primary) | -1.25 | 0.216 |
-| APE | Newey-West Bartlett lag 2 (robustness) | -1.77 | 0.082 |
-| APE | Newey-West Bartlett lag 4 (robustness) | -1.54 | 0.130 |
-| AE | DM rectangular h-1 + HLN (primary) | -0.13 | 0.893 |
-| AE | Newey-West Bartlett lag 2 (robustness) | -0.19 | 0.853 |
-| AE | Newey-West Bartlett lag 4 (robustness) | -0.16 | 0.870 |
+| APE | DM rectangular h-1 + HLN (primary) | -1.26 | 0.215 |
+| APE | Newey-West Bartlett lag 2 (robustness) | -1.78 | 0.081 |
+| APE | Newey-West Bartlett lag 4 (robustness) | -1.54 | 0.129 |
+| AE | DM rectangular h-1 + HLN (primary) | -0.13 | 0.894 |
+| AE | Newey-West Bartlett lag 2 (robustness) | -0.19 | 0.854 |
+| AE | Newey-West Bartlett lag 4 (robustness) | -0.16 | 0.871 |
 
 Per vegetable (per-vegetable p-values are exploratory; Holm-adjusted for 9 comparisons):
 
@@ -32,12 +32,12 @@ Per vegetable (per-vegetable p-values are exploratory; Holm-adjusted for 9 compa
 | Beans | 53 | 42.0% | 28.8% | 0.404 | 1.000 | 45% |
 | Big Onion (Imp) | 53 | 25.0% | 33.9% | 0.228 | 1.000 | 42% |
 | Brinjal | 53 | 46.1% | 33.2% | 0.334 | 1.000 | 45% |
-| Cabbage | 53 | 45.2% | 48.3% | 0.826 | 1.000 | 45% |
-| Carrot | 53 | 53.6% | 38.8% | 0.251 | 1.000 | 40% |
+| Cabbage | 53 | 45.2% | 48.4% | 0.823 | 1.000 | 45% |
+| Carrot | 53 | 53.6% | 38.8% | 0.250 | 1.000 | 40% |
 | Potato (Local) | 51 | 13.9% | 17.0% | 0.361 | 1.000 | 29% |
-| Pumpkin | 53 | 43.7% | 35.3% | 0.176 | 1.000 | 45% |
-| Snake gourd | 53 | 43.5% | 31.4% | 0.063 | 0.571 | 47% |
-| Tomato | 53 | 81.6% | 65.1% | 0.442 | 1.000 | 47% |
+| Pumpkin | 53 | 43.7% | 35.3% | 0.180 | 1.000 | 45% |
+| Snake gourd | 53 | 43.5% | 31.4% | 0.063 | 0.567 | 47% |
+| Tomato | 53 | 81.6% | 64.8% | 0.432 | 1.000 | 47% |
 
 ## Test origins 2024-07-01 to 2026-02-22 (train targets <= 2023-12-31; train n=3233, test n=761)
 
@@ -51,8 +51,8 @@ Diebold-Mariano, GB vs naive, pooled weekly loss (negative t = GB better):
 
 | Loss | Variance estimator | t | p |
 |---|---|---|---|
-| APE | DM rectangular h-1 + HLN (primary) | -2.63 | 0.010 |
-| APE | Newey-West Bartlett lag 2 (robustness) | -3.44 | 0.001 |
+| APE | DM rectangular h-1 + HLN (primary) | -2.64 | 0.010 |
+| APE | Newey-West Bartlett lag 2 (robustness) | -3.45 | 0.001 |
 | APE | Newey-West Bartlett lag 4 (robustness) | -3.10 | 0.003 |
 | AE | DM rectangular h-1 + HLN (primary) | -1.93 | 0.057 |
 | AE | Newey-West Bartlett lag 2 (robustness) | -2.54 | 0.013 |
@@ -62,12 +62,12 @@ Per vegetable (per-vegetable p-values are exploratory; Holm-adjusted for 9 compa
 
 | Vegetable | n | Naive MAPE | GB MAPE | DM p | Holm p | Weeks with >10% rise |
 |---|---|---|---|---|---|---|
-| Beans | 85 | 41.3% | 28.1% | 0.013 | 0.114 | 42% |
+| Beans | 85 | 41.3% | 28.1% | 0.013 | 0.115 | 42% |
 | Big Onion (Imp) | 85 | 14.9% | 14.8% | 0.984 | 1.000 | 26% |
-| Brinjal | 85 | 54.5% | 33.8% | 0.085 | 0.598 | 40% |
-| Cabbage | 85 | 36.7% | 29.4% | 0.046 | 0.369 | 34% |
-| Carrot | 84 | 42.5% | 35.8% | 0.174 | 1.000 | 38% |
-| Potato (Local) | 83 | 17.2% | 17.1% | 0.970 | 1.000 | 33% |
-| Pumpkin | 85 | 35.5% | 34.6% | 0.873 | 1.000 | 39% |
-| Snake gourd | 84 | 34.4% | 27.2% | 0.222 | 1.000 | 43% |
-| Tomato | 85 | 64.4% | 49.4% | 0.236 | 1.000 | 41% |
+| Brinjal | 85 | 54.5% | 33.8% | 0.086 | 0.603 | 40% |
+| Cabbage | 85 | 36.7% | 29.3% | 0.043 | 0.346 | 34% |
+| Carrot | 84 | 42.5% | 35.8% | 0.175 | 1.000 | 38% |
+| Potato (Local) | 83 | 17.2% | 17.1% | 0.964 | 1.000 | 33% |
+| Pumpkin | 85 | 35.5% | 34.6% | 0.871 | 1.000 | 39% |
+| Snake gourd | 84 | 34.4% | 27.2% | 0.224 | 1.000 | 43% |
+| Tomato | 85 | 64.4% | 49.4% | 0.235 | 1.000 | 41% |
