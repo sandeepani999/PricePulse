@@ -43,13 +43,16 @@ MODELS = ("C0", "C1", "C2", "C3")
 C1_FEATS = ["ret1", "ret4", "dev8"]
 
 
-def make_dataset(weather=None):
-    w, obs = weekly_series(load_raw(), CORE)
+def make_dataset(weather=None, raw=None, with_weather=True):
+    """raw: price table to use (default: the original dataset). with_weather=False skips rain features."""
+    w, obs = weekly_series(load_raw() if raw is None else raw, CORE)
     A, price_feats = build_features(w, obs, CORE, H)
     A["origin_observed"] = [bool(obs.at[d, v]) for d, v in zip(A.index, A.veg)]
     A["dev8"] = A.lag0 - A[[f"lag{k}" for k in range(8)]].mean(axis=1)
     A["spike"] = (np.exp(A.y - A.lag0) - 1 > RISE).astype(int)
     A = A[A.y_observed & A.origin_observed].copy()      # label from recorded prices only
+    if not with_weather:
+        return A, {"C1": C1_FEATS, "C2": price_feats}
     weather = load_weather() if weather is None else weather
     A = A.join(weekly_weather_features(weather, A.index.unique().sort_values()), how="left")
     rain = feature_names(weather, RAIN_STATS)
