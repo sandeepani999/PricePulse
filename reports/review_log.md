@@ -28,3 +28,9 @@ Re-running the experiment with scikit-learn 1.7.2 instead of 1.9.1 changed the g
 - Bug in the experiment's same-rows check: it compared pandas objects by identity, which passed by accident under pandas 2 and raised an error under pandas 3. Replaced with an explicit comparison of (origin, vegetable) pairs.
 - Plan and success rule fixed and approved before results were seen. Result: no weather model passes at 2 or 4 weeks; no Holm-adjusted p below 0.35. Official numbers regenerated on the author's machine (pandas 3.1.2, scikit-learn 1.10.0).
 
+## Change 6 (17 Dec 2026): spike-warning experiment (B)
+- Plan approved with the reviewer's clarifications before any result: C0 uses the TRAINING spike rate; the bootstrap keeps order inside 4-week blocks, uses the same resampled weeks for every model and computes the PR-AUC difference per resample; the alert threshold is chosen inside the training data only and never changed afterwards; the label uses recorded (not forward-filled) prices in both weeks; rain features keep the 7-day delay.
+- Issue found by the tests before the run: 29 of 4,239 rows (0.7%) have a gap in the 8-week price history, which logistic regression (C1) cannot handle. To keep identical rows for all models, C1 fills these gaps with the training-set median inside its pipeline. Gradient boosting handles them natively.
+- New tests: label from recorded prices only and matches a manual calculation; C0 equals the training rate; the threshold does not change when every test label is flipped; rain features ignore a storm inside the 7-day delay; bootstrap blocks keep their order.
+- Result (author's machine): C2 passes, rain does not, and the F1-chosen threshold gives alerts in most weeks (precision about 0.38). Reported as is.
+
