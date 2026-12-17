@@ -2,7 +2,7 @@
 
 **Research question:** Can short-term vegetable prices in Sri Lankan wholesale markets be forecast better than a naive "no change" forecast, and does weather information help?
 
-Status: **data audit, price-only baseline, horizon comparison and weather experiment (A) complete.** Spike classification (B) is next.
+Status: **data audit, price-only baseline, horizon comparison, weather experiment (A) and spike-warning experiment (B) complete.**
 
 ## Data
 `data/raw/vegetables_srilanka_2016_2026.csv` (kept unchanged): daily retail and wholesale prices for 15 vegetables at Dambulla and Pettah, 2016-08-01 to 2026-03-10, 125,576 rows.
@@ -20,6 +20,7 @@ python -m src.data.audit                 # reports/data_audit.md (+ per-series C
 python -m src.models.baseline_experiment # reports/horizon_comparison.md + baseline_results_h{1,2,4}.md
 python -m src.data.download_weather      # data/raw/weather_era5_daily.csv (+ .meta.json); already committed
 python -m src.models.weather_experiment  # reports/weather_experiment.md (+ 2 CSVs)
+python -m src.models.spike_experiment    # reports/spike_experiment.md (+ 3 CSVs), about 1 minute
 python -m pytest tests                   # leakage guards
 ```
 
@@ -61,6 +62,23 @@ The plan and success rule were fixed before any result was seen. M1 = naive, M2 
 
 **Result: neither M3 nor M4 passes the success rule at 2 or 4 weeks.** Weather tends to lower percentage error slightly in the newer period but raises rupee error in 6 of the 8 comparisons. No comparison with M2 is significant after Holm correction (lowest Holm-adjusted p = 0.35); the one raw p below 0.05 (2 weeks, Jul 2023 to Jun 2024, rupee error, p = 0.044) points to rain making the forecast *worse*. **Conclusion: historical weather from these four areas adds no reliable predictive value beyond price history at 2 or 4 weeks.** Possible reasons, not tested: prices may already absorb recent weather; the grid is coarse for hill country; 20 to 28 extra features on about 3,000 training rows invite overfitting. Further weather variants are not tried on these development folds, to avoid searching until something looks significant. Full tables, including per-vegetable results: `reports/weather_experiment.md`.
 
+## Spike-warning experiment (B): will the price rise more than 10% within 2 weeks?
+Label: 1 if the mean wholesale price in week t+2 is more than 10% above week t, using **recorded prices in both weeks** (no forward-filled values); 4,239 rows, 35% spikes overall. Models, all trained and scored on identical rows: C0 no-skill (training spike rate), C1 logistic regression on 3 price signals, C2 gradient boosting on price history, C3 = C2 + rainfall (7-day delay). The plan, alert-threshold rule and success rules were approved before any result was seen.
+
+| Test period | Spike rate | PR-AUC C0 | C1 | **C2** | C3 | C2 - C0 (95% interval) | C3 - C2 (95% interval) |
+|---|---|---|---|---|---|---|---|
+| Jul 2023 to Jun 2024 | 37.2% | 0.372 | 0.469 | **0.560** | 0.593 | +0.188 [+0.108, +0.256] | +0.033 [-0.049, +0.114] |
+| Jul 2024 to Feb 2026 | 33.3% | 0.333 | 0.354 | **0.453** | 0.495 | +0.120 [+0.082, +0.178] | +0.042 [-0.012, +0.085] |
+
+Intervals: moving-block bootstrap over test weeks (4-week blocks, 2,000 resamples, all models on the same resamples). They describe uncertainty about these test periods only.
+
+**Results:**
+- **C2 passes its success rule:** it ranks risky weeks above safe ones better than both the no-skill and the logistic baseline in both periods. Price history has little value for predicting the *price*, but real value for ranking *spike risk*.
+- **Rain does not pass:** C3 is ahead of C2 in both periods, but both intervals include zero.
+- **The alerts are not yet useful.** The alert threshold was chosen, as agreed, by maximising F1 on the last training year. It came out very low, so C2 alerts in most weeks: recall 0.98 and 0.86, precision only 0.39 and 0.38 (spike rates 0.37 and 0.33). With weak signals and a 35% spike rate, F1 is maximised by alerting almost always. Brier scores show C2's probabilities are no better calibrated than the training spike rate. The threshold was not changed after seeing these results; improving the alert policy is a separate, future step.
+
+Full tables, confusion matrices and per-vegetable results: `reports/spike_experiment.md`.
+
 ## Evaluation design
 - Origin = end of week t; target = mean price of week t+2. Every feature uses data up to the origin only; `tests/test_no_leakage.py` truncates the *raw* data at three dates, rebuilds the pipeline and checks features are unchanged.
 - Two chronological folds (expanding window), 6-month embargo, fixed hyperparameters; training and scoring use only weeks with an observed (not forward-filled) target.
@@ -71,7 +89,8 @@ The plan and success rule were fixed before any result was seen. M1 = naive, M2 
 Both test folds have now been inspected several times, so they are **development** folds. All later experiments (weather, spike classification) will be compared on them, and the chosen final model will be evaluated **once** on data never used so far: Mar to Dec 2026 prices from the Central Bank of Sri Lanka daily reports.
 
 ## Next experiments
-- **B. Spike classification:** label = price rises > 10% within 2 weeks; precision, recall, F1, PR-AUC, confusion matrix vs a baseline classifier; class balance reported per vegetable and period.
+- **Alert policy (not started):** calibrate C2's probabilities and choose an alert rule (for example, a target precision or the riskiest share of weeks) on training data only; plan to be approved before it is run.
+- **Final holdout:** collect Mar to Dec 2026 prices from the Central Bank daily reports and evaluate the chosen models once.
 
 ## Known limitations
 - Weather is ERA5 reanalysis at ~25 km for one point per area, not rain-gauge data; weather *forecasts* (for future weeks) were not tested.
