@@ -2,7 +2,7 @@
 
 **Research question:** Can short-term vegetable prices in Sri Lankan wholesale markets be forecast better than a naive "no change" forecast, and does weather information help?
 
-Status: **data audit, price-only baseline, horizon comparison, weather experiment (A) and spike-warning experiment (B) complete.**
+Status: **development experiments complete** (data audit, baseline, horizons, weather, spike warning, alert policy). Next: the one-time final holdout test, pre-registered in `reports/holdout_preregistration.md`.
 
 ## Data
 `data/raw/vegetables_srilanka_2016_2026.csv` (kept unchanged): daily retail and wholesale prices for 15 vegetables at Dambulla and Pettah, 2016-08-01 to 2026-03-10, 125,576 rows.
@@ -21,6 +21,7 @@ python -m src.models.baseline_experiment # reports/horizon_comparison.md + basel
 python -m src.data.download_weather      # data/raw/weather_era5_daily.csv (+ .meta.json); already committed
 python -m src.models.weather_experiment  # reports/weather_experiment.md (+ 2 CSVs)
 python -m src.models.spike_experiment    # reports/spike_experiment.md (+ 3 CSVs), about 1 minute
+python -m src.models.alert_policy        # reports/alert_policy.md (+ 4 CSVs), about 1-2 minutes
 python -m pytest tests                   # leakage guards
 ```
 
@@ -79,6 +80,23 @@ Intervals: moving-block bootstrap over test weeks (4-week blocks, 2,000 resample
 
 Full tables, confusion matrices and per-vegetable results: `reports/spike_experiment.md`.
 
+## Alert-policy experiment: can the spike-risk ranking become yes/no alerts?
+Plan approved before any result was seen. Model C2 (price history only). In each fold, everything was decided on the last training year: calibration method (none / Platt / isotonic, chosen by expanding-window validation over its 4 quarters; isotonic needed at least 50 spikes and 50 non-spikes in every fit and was excluded in both folds), and the alert threshold (highest recall with precision at least 0.50 and at least 10 validation alerts, else a weekly top-20% fallback). The threshold was then frozen and applied to the test periods.
+
+| Test period | Calibration chosen | Brier uncalibrated / calibrated | Primary rule: precision / recall / alerts per vegetable per month | Weekly top 20% (secondary): precision / recall / lift (95% interval) |
+|---|---|---|---|---|
+| Jul 2023 to Jun 2024 | Platt | 0.274 / 0.213 | 0.500 / 0.619 / 1.98 | 0.481 / 0.290 / +0.109 [+0.034, +0.200] |
+| Jul 2024 to Feb 2026 | none | 0.243 / 0.243 | 0.355 / 0.788 / 3.17 | 0.418 / 0.278 / +0.085 [+0.024, +0.152] |
+
+**Results: neither pre-registered rule passes.**
+- *Calibration* helped clearly in the first period (and beat the original C2's Brier of 0.236), but validation chose no calibration for the second period, so the rule could not pass there.
+- *Primary alert rule:* in the first period it met every condition (precision 0.50, recall 0.62, lift interval above zero, 1.98 alerts per vegetable per month). In the second period the frozen threshold was far too low: 0.36 precision and 3.2 alerts per vegetable per month.
+- **Why:** the reliability table shows the probability scale shifted between the validation year and the second test period (predicted 0.86 became an actual spike rate of 0.47; predicted 0.10 became 0.26). A threshold on a probability is only reliable if that scale is stable.
+- Dropping the last training year to keep calibration honest cost ranking quality (PR-AUC 0.550 vs 0.560, and 0.409 vs 0.453).
+- **Exploratory, not a pass:** the weekly top-20% rule (the 2 riskiest of 9 vegetables each week) would have met all three usefulness conditions in both periods. It was a secondary rule and this was seen after the results, so it is carried into the final holdout as a pre-registered hypothesis rather than claimed here. It relies only on C2's ranking, which has been consistently better than chance, and not on the probability level, which shifts.
+
+**Conclusion:** reliable yes/no alerts from a probability threshold are not achievable with these signals. The application will show a **weekly spike-risk ranking**, not probabilities or yes/no alerts. Full tables: `reports/alert_policy.md`.
+
 ## Evaluation design
 - Origin = end of week t; target = mean price of week t+2. Every feature uses data up to the origin only; `tests/test_no_leakage.py` truncates the *raw* data at three dates, rebuilds the pipeline and checks features are unchanged.
 - Two chronological folds (expanding window), 6-month embargo, fixed hyperparameters; training and scoring use only weeks with an observed (not forward-filled) target.
@@ -86,11 +104,12 @@ Full tables, confusion matrices and per-vegetable results: `reports/spike_experi
 - Data integrity: `data/raw/SHA256SUMS` (check with `sha256sum -c data/raw/SHA256SUMS` from inside `data/raw`). `requirements.txt` gives minimum versions; `requirements-lock.txt` records the exact versions the reported results were reproduced with.
 
 ## Final holdout (pre-registration)
-Both test folds have now been inspected several times, so they are **development** folds. All later experiments (weather, spike classification) will be compared on them, and the chosen final model will be evaluated **once** on data never used so far: Mar to Dec 2026 prices from the Central Bank of Sri Lanka daily reports.
+Both test folds have been inspected many times, so they are **development** folds. The final models, rules and success criteria are fixed in `reports/holdout_preregistration.md`, committed **before** any post-March-2026 data is collected, and will be evaluated **once** on Central Bank of Sri Lanka daily report prices from 11 Mar 2026 onwards.
 
 ## Next experiments
-- **Alert policy (not started):** calibrate C2's probabilities and choose an alert rule (for example, a target precision or the riskiest share of weeks) on training data only; plan to be approved before it is run.
-- **Final holdout:** collect Mar to Dec 2026 prices from the Central Bank daily reports and evaluate the chosen models once.
+- **Final holdout data:** a parser for the Central Bank daily price reports, checked against the existing dataset on overlapping dates before any holdout row is used.
+- **Final holdout test:** one run of the pre-registered evaluation.
+- **Application:** API and dashboard built on what the evidence supports (weekly spike-risk ranking, 4-week forecast with its measured error).
 
 ## Known limitations
 - Weather is ERA5 reanalysis at ~25 km for one point per area, not rain-gauge data; weather *forecasts* (for future weeks) were not tested.

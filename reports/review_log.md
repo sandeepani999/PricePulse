@@ -34,3 +34,9 @@ Re-running the experiment with scikit-learn 1.7.2 instead of 1.9.1 changed the g
 - New tests: label from recorded prices only and matches a manual calculation; C0 equals the training rate; the threshold does not change when every test label is flipped; rain features ignore a storm inside the 7-day delay; bootstrap blocks keep their order.
 - Result (author's machine): C2 passes, rain does not, and the F1-chosen threshold gives alerts in most weeks (precision about 0.38). Reported as is.
 
+## Change 7 (17 Dec 2026): alert-policy experiment
+- Plan approved with the reviewer's changes before any result: expanding-window (not rotating) calibration validation over the 4 validation quarters; isotonic only with at least 50 spikes and 50 non-spikes in every fit; threshold needs at least 10 validation alerts, otherwise a weekly top-20% fallback (2 of 9 vegetables, ties alphabetical); the 10-alert minimum applies to validation only; calibration and usefulness judged separately; comparison with the original C2.
+- Before the official run, the script was run once with its output discarded, only to confirm it completed; results stayed unopened until the author's run.
+- Branch problem: `feature/alert-policy` was first created from a `main` that did not yet include the spike experiment (the PR had been pushed but not merged). Fixed by merging the PR and then `git merge main` into the branch.
+- Result: neither rule passes. Diagnosis: the probability scale shifted between validation and the second test period. The weekly top-20% ranking rule looked good in both periods but was secondary and seen after the results, so it is pre-registered for the final holdout instead of being claimed.
+
